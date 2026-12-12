@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHTN 8_ÔN CUỐI KÌ 1_ĐIỆN BIÊN</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro & Inter for crisp Vietnamese rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-scale: 1;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      background: linear-gradient(160deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%);
+      min-height: 100vh;
+      color: #14532d;
+      overflow-x: hidden;
+    }
+
+    /* Keep top HUD compact in px regardless of 1.2x / 1.5x / 2x text scaling */
+    #app-header {
+      font-size: 14px;
+    }
+    #app-header .hud-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px;
+    }
+    #app-header .hud-nav-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+    }
+    #app-header .hud-title {
+      font-size: 16px;
+      line-height: 1.25;
+    }
+    #app-header .hud-pill {
+      font-size: 13px;
+      padding: 5px 10px;
+    }
+    #app-header .scale-btn {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    #app-header .tab-btn {
+      font-size: 13px;
+      padding: 9px 10px;
+    }
+
+    /* Game-style tactile buttons */
+    .btn-game {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 3px 0 rgba(20, 83, 45, 0.16);
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 rgba(20, 83, 45, 0.18);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(20, 83, 45, 0.18);
+    }
+    .btn-game:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Smooth card transition */
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-reveal {
+      animation: slideDown 0.22s ease-out forwards;
+    }
+
+    /* Chemical equation styling */
+    .chem-eq {
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 0.55rem 0.9rem;
+      border-radius: 0.65rem;
+      margin: 0.4rem 0;
+      font-weight: 600;
+      color: #0f172a;
+      overflow-x: auto;
+      word-break: break-word;
+    }
+
+    /* Markdown cheat-sheet styling */
+    .md-view h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #15803d;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 2px solid #dcfce7;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .md-view h2:first-child {
+      margin-top: 0;
+    }
+    .md-view ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+    .md-view li {
+      margin-bottom: 0.3rem;
+      color: #1e293b;
+    }
+    .md-view code {
+      background: #dcfce7;
+      color: #14532d;
+      padding: 0.12rem 0.4rem;
+      border-radius: 0.4rem;
+      font-weight: 700;
+      font-size: 0.92em;
+    }
+    .md-tip {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-left: 5px solid #16a34a;
+      border-radius: 0.9rem;
+      padding: 0.7rem 0.95rem;
+      margin: 0.55rem 0 0.85rem;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    /* Pill scrollbar hide for sleek steppers */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Confetti particle animation */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.2s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Toast Notification Container (No alert() used) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none" style="font-size: 14px;"></div>
+
+  <!-- Top Sticky Minimal Game HUD -->
+  <header id="app-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-200 shadow-sm">
+    <div class="hud-inner flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-green-500 flex items-center justify-center text-white text-lg font-extrabold shadow-sm shrink-0">
+          🌿
+        </div>
+        <div>
+          <h1 class="hud-title font-extrabold text-emerald-950 tracking-tight">KHTN 8_ÔN CUỐI KÌ 1_ĐIỆN BIÊN</h1>
+        </div>
+      </div>
+
+      <!-- Font Scale Switcher + Score + Sound -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Font Size Controls: 1x, 1.2x, 1.5x, 2x -->
+        <div class="flex items-center gap-1 bg-emerald-50 border border-emerald-200 p-1 rounded-xl" title="Chỉnh cỡ chữ">
+          <span class="px-1.5 font-extrabold text-emerald-700" style="font-size: 12px;">A+</span>
+          <button onclick="setFontScale(1)" id="scale-1" class="scale-btn bg-emerald-600 text-white shadow-sm">1x</button>
+          <button onclick="setFontScale(1.2)" id="scale-1.2" class="scale-btn text-emerald-800 hover:bg-white">1.2x</button>
+          <button onclick="setFontScale(1.5)" id="scale-1.5" class="scale-btn text-emerald-800 hover:bg-white">1.5x</button>
+          <button onclick="setFontScale(2)" id="scale-2" class="scale-btn text-emerald-800 hover:bg-white">2x</button>
+        </div>
+
+        <div class="hud-pill flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-xl font-bold text-emerald-800">
+          <span>⭐</span><span id="hud-xp">0</span>
+        </div>
+        <div class="hud-pill flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-xl font-bold text-amber-800">
+          <span>🔥</span><span id="hud-streak">0</span>
+        </div>
+        <button id="btn-sound" onclick="toggleSound()" title="Bật/Tắt âm thanh"
+          class="hud-pill rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 transition font-semibold">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (4 Phần) -->
+    <div class="hud-nav-wrap">
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-emerald-50 border border-emerald-100 p-1 rounded-2xl" role="tablist">
+        <button onclick="switchTab('tab-knowledge')" id="nav-tab-knowledge"
+          class="tab-btn rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow">
+          <span>📚</span><span>Kiến Thức</span>
+        </button>
+        <button onclick="switchTab('tab-exercises')" id="nav-tab-exercises"
+          class="tab-btn rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-emerald-900 hover:bg-white">
+          <span>📝</span><span>Bài Tập Gốc</span>
+        </button>
+        <button onclick="switchTab('tab-practice')" id="nav-tab-practice"
+          class="tab-btn rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-emerald-900 hover:bg-white">
+          <span>🎮</span><span>Thực Hành</span>
+        </button>
+        <button onclick="switchTab('tab-cheatsheet')" id="nav-tab-cheatsheet"
+          class="tab-btn rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-emerald-900 hover:bg-white">
+          <span>⚡</span><span>Tóm Tắt & Mẹo</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container: Clean, Focused Single-Card Stage -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-5 pb-12">
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 1: KIẾN THỨC TRỌNG TÂM (HIỂN THỊ TỪNG THẺ)                    -->
+    <!-- =================================================================== -->
+    <section id="tab-knowledge" class="space-y-4 animate-reveal">
+      <div id="knowledge-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="knowledge-stage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 2: BÀI TẬP GỐC TỪ TÀI LIỆU (HIỂN THỊ TỪNG BÀI)                -->
+    <!-- =================================================================== -->
+    <section id="tab-exercises" class="hidden space-y-4 animate-reveal">
+      <div id="exercise-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="exercise-stage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 3: ĐẤU TRƯỜNG THỰC HÀNH (HIỂN THỊ TỪNG CÂU HỎI)               -->
+    <!-- =================================================================== -->
+    <section id="tab-practice" class="hidden space-y-4 animate-reveal">
+      <!-- Compact Top Control Strip -->
+      <div class="bg-white rounded-2xl p-3 border border-emerald-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3 text-sm font-bold text-slate-700">
+          <span>Tiến độ: <span class="text-emerald-700"><span id="prac-answered">0</span>/<span id="prac-total">14</span></span></span>
+          <span>Đúng: <span class="text-emerald-600" id="prac-correct">0</span></span>
+          <span class="hidden sm:inline text-green-700" id="prac-accuracy">0%</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="regenerateDynamicMath()" class="btn-game px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            🎲 Đổi số mới
+          </button>
+          <button onclick="resetPractice()" class="btn-game px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
+            🔄 Làm lại
+          </button>
+        </div>
+      </div>
+
+      <div id="practice-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="practice-stage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 4: TÓM TẮT TRỌNG TÂM & MẸO HAY (MARKDOWN GỌN DỄ HIỂU)          -->
+    <!-- =================================================================== -->
+    <section id="tab-cheatsheet" class="hidden space-y-4 animate-reveal">
+      <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">⚡ Cẩm nang thi</span>
+          <span class="text-sm font-bold text-emerald-950">Tóm tắt gọn & Mẹo làm bài nhanh</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleMarkdownMode()" id="btn-md-mode"
+            class="btn-game px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
+            📝 Xem mã Markdown
+          </button>
+          <button onclick="copyCheatSheetMarkdown()"
+            class="btn-game px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            📋 Copy Markdown
+          </button>
+        </div>
+      </div>
+
+      <div id="cheatsheet-stage"></div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT LOGIC & DATA                                             -->
+  <!-- =================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. GAME STATE, SOUND SYNTHESIZER & UTILITIES
+    // =========================================================================
+    const gameState = {
+      xp: 0,
+      streak: 0,
+      soundEnabled: true,
+      fontScale: 1,
+      knowledgeIdx: 0, // 0..6 = Chuyên đề 1..7
+      exerciseIdx: 0,  // 0..8 = Mục 4c & Bài 1..8
+      practiceIdx: 0,  // 0..13 = Câu 1..14
+      showRawMarkdown: false,
+      masteredTopics: new Set(),
+      masteredExercises: new Set(),
+      openAnswers: new Set(),
+      practiceStatus: {} // { qId: { answered, correct, chosenIdx, rawInput } }
+    };
+
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!gameState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.setValueAtTime(180, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+      } catch (err) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('btn-sound').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+      if (gameState.soundEnabled) playTone('click');
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-xp').textContent = gameState.xp;
+      document.getElementById('hud-streak').textContent = gameState.streak;
+    }
+
+    function addXP(points, incrementStreak) {
+      gameState.xp += points;
+      if (incrementStreak) gameState.streak += 1;
+      updateHUD();
+    }
+
+    function resetStreak() {
+      gameState.streak = 0;
+      updateHUD();
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-lg font-bold text-sm animate-reveal ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function launchConfetti() {
+      const colors = ['#16a34a', '#10b981', '#22c55e', '#4ade80', '#f59e0b', '#059669'];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.top = '-12px';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = i % 2 === 0 ? '50%' : '2px';
+        piece.style.animationDuration = (1.6 + Math.random() * 1.1) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2900);
+      }
+    }
+
+    // Font Size Switcher (1x, 1.2x, 1.5x, 2x)
+    function setFontScale(scale) {
+      playTone('click');
+      gameState.fontScale = scale;
+      document.documentElement.style.setProperty('--font-scale', scale);
+      [1, 1.2, 1.5, 2].forEach(val => {
+        const btn = document.getElementById('scale-' + val);
+        if (!btn) return;
+        if (val === scale) {
+          btn.className = 'scale-btn bg-emerald-600 text-white shadow-sm';
+        } else {
+          btn.className = 'scale-btn text-emerald-800 hover:bg-white';
+        }
+      });
+      showToast(`Đã chỉnh cỡ chữ lên ${scale}x`, 'info');
+    }
+
+    // Tab Switching
+    function switchTab(tabId) {
+      playTone('click');
+      ['tab-knowledge', 'tab-exercises', 'tab-practice', 'tab-cheatsheet'].forEach(id => {
+        const section = document.getElementById(id);
+        const btn = document.getElementById('nav-' + id);
+        if (id === tabId) {
+          section.classList.remove('hidden');
+          btn.className = 'tab-btn rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow';
+        } else {
+          section.classList.add('hidden');
+          btn.className = 'tab-btn rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-emerald-900 hover:bg-white';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 2. DATA PHẦN 1: 7 CHUYÊN ĐỀ KIẾN THỨC TRỌNG TÂM
+    // =========================================================================
+    const knowledgeData = [
+      {
+        id: 'k1',
+        num: 1,
+        icon: '🔥',
+        title: 'Phản ứng hóa học – Phản ứng tỏa nhiệt, thu nhiệt',
+        badge: 'Hóa học',
+        content: `
+          <ul class="space-y-2.5 text-slate-800">
+            <li>• <strong>Phản ứng tỏa nhiệt:</strong> giải phóng năng lượng nhiệt ra môi trường. <em>Ví dụ:</em> đốt cháy methane, carbon, xăng, dầu hỏa. Nhiệt tỏa ra được dùng để đun nấu hoặc cung cấp năng lượng cho động cơ.</li>
+            <li>• <strong>Phản ứng thu nhiệt:</strong> hấp thụ năng lượng nhiệt từ môi trường.</li>
+            <li>• <strong>Sơ đồ phản ứng dạng chữ:</strong> tên chất tham gia → tên sản phẩm. Chất tham gia ở bên trái, sản phẩm ở bên phải.</li>
+          </ul>
+          <div class="mt-3 space-y-1.5">
+            <div class="chem-eq">iron + sulfur → iron (II) sulfide</div>
+            <div class="chem-eq">sulfur + oxygen → sulfur dioxide</div>
+            <div class="chem-eq">carbon + oxygen → carbon dioxide</div>
+          </div>
+        `
+      },
+      {
+        id: 'k2',
+        num: 2,
+        icon: '🧪',
+        title: 'Acid và Base',
+        badge: 'Hóa học',
+        content: `
+          <div class="space-y-4 text-slate-800">
+            <div>
+              <h4 class="font-extrabold text-emerald-700 mb-1.5">a) Acid – ứng dụng và tính chất liên quan</h4>
+              <ul class="space-y-1.5">
+                <li>• <strong>Sulfuric acid (H<sub>2</sub>SO<sub>4</sub>)</strong> sử dụng trong ắc quy chì. <strong>Acetic acid (CH<sub>3</sub>COOH)</strong>: acid có trong giấm ăn.</li>
+                <li>• Nước chanh có tính acid, có thể làm sạch cặn CaCO<sub>3</sub>; không nên đựng nước chanh lâu trong vật dụng bằng aluminium (nhôm).</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-emerald-700 mb-1.5">b) Base – tính tan và tính chất hóa học</h4>
+              <ul class="space-y-1.5">
+                <li>• <strong>Base tan trong nước gọi là kiềm:</strong> NaOH, KOH (và Ba(OH)<sub>2</sub>, Ca(OH)<sub>2</sub>). Các base như Fe(OH)<sub>2</sub>, Fe(OH)<sub>3</sub>, Cu(OH)<sub>2</sub>, Mg(OH)<sub>2</sub> không tan hoặc rất ít tan trong nước.</li>
+                <li>• <strong>Dung dịch kiềm</strong> làm quỳ tím chuyển sang <strong>màu xanh</strong>, làm dung dịch phenolphthalein không màu chuyển sang <strong>màu hồng</strong>.</li>
+                <li>• <strong>Base + acid → muối + nước</strong> (phản ứng trung hòa). Ví dụ:</li>
+              </ul>
+              <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="chem-eq">Cu(OH)<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> → CuSO<sub>4</sub> + 2H<sub>2</sub>O</div>
+                <div class="chem-eq">Mg(OH)<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> → MgSO<sub>4</sub> + 2H<sub>2</sub>O</div>
+                <div class="chem-eq">Cu(OH)<sub>2</sub> + 2HCl → CuCl<sub>2</sub> + 2H<sub>2</sub>O</div>
+                <div class="chem-eq">Ba(OH)<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> → BaSO<sub>4</sub>↓ + 2H<sub>2</sub>O</div>
+                <div class="chem-eq">2Fe(OH)<sub>3</sub> + 3H<sub>2</sub>SO<sub>4</sub> → Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 6H<sub>2</sub>O</div>
+                <div class="chem-eq">Fe(OH)<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> → FeSO<sub>4</sub> + 2H<sub>2</sub>O</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'k3',
+        num: 3,
+        icon: '💨',
+        title: 'Oxide',
+        badge: 'Hóa học',
+        content: `
+          <div class="space-y-3 text-slate-800">
+            <p>• <strong>Oxide</strong> là hợp chất gồm <strong>hai nguyên tố</strong>, trong đó có một nguyên tố là <strong>oxygen</strong>.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                <div class="font-extrabold text-emerald-900 mb-1">1. Oxide base</div>
+                <p class="text-sm">Thường là oxide của kim loại (Na<sub>2</sub>O, CaO, MgO, CuO, Fe<sub>2</sub>O<sub>3</sub>...).</p>
+                <p class="text-sm font-bold text-emerald-800 mt-1">Oxide base + acid → muối + nước</p>
+                <div class="chem-eq text-sm bg-white">CuO + 2HCl → CuCl<sub>2</sub> + H<sub>2</sub>O</div>
+                <div class="chem-eq text-sm bg-white">Fe<sub>2</sub>O<sub>3</sub> + 3H<sub>2</sub>SO<sub>4</sub> → Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 3H<sub>2</sub>O</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-green-50/70 border border-green-200">
+                <div class="font-extrabold text-green-900 mb-1">2. Oxide acid</div>
+                <p class="text-sm">Thường là oxide của phi kim (P<sub>2</sub>O<sub>5</sub>, SO<sub>2</sub>, SO<sub>3</sub>, CO<sub>2</sub>, N<sub>2</sub>O<sub>5</sub>...).</p>
+                <p class="text-sm font-bold text-green-800 mt-1">Oxide acid + base → muối + nước</p>
+                <div class="chem-eq text-sm bg-white">CO<sub>2</sub> + Ca(OH)<sub>2</sub> → CaCO<sub>3</sub>↓ + H<sub>2</sub>O</div>
+                <div class="chem-eq text-sm bg-white">SO<sub>2</sub> + Ca(OH)<sub>2</sub> → CaSO<sub>3</sub>↓ + H<sub>2</sub>O</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white border border-emerald-200">
+                <div class="font-extrabold text-emerald-900 mb-1">3. Oxide lưỡng tính</div>
+                <p class="text-sm">Tác dụng được với cả dung dịch acid và dung dịch base tạo muối và nước (VD: <strong>Al<sub>2</sub>O<sub>3</sub>, ZnO</strong>).</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white border border-emerald-200">
+                <div class="font-extrabold text-emerald-900 mb-1">4. Oxide trung tính</div>
+                <p class="text-sm">Không tác dụng với acid, base, nước (VD: <strong>CO, NO, N<sub>2</sub>O</strong>).</p>
+              </div>
+            </div>
+            <div class="pt-1">
+              <div class="font-bold text-slate-900 mb-1.5">• Phản ứng của kim loại và phi kim với oxygen tạo oxide:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                <div class="chem-eq">4Al + 3O<sub>2</sub> →(t°) 2Al<sub>2</sub>O<sub>3</sub></div>
+                <div class="chem-eq">2Mg + O<sub>2</sub> →(t°) 2MgO</div>
+                <div class="chem-eq">2Cu + O<sub>2</sub> →(t°) 2CuO</div>
+                <div class="chem-eq">S + O<sub>2</sub> →(t°) SO<sub>2</sub></div>
+                <div class="chem-eq">4P + 5O<sub>2</sub> →(t°) 2P<sub>2</sub>O<sub>5</sub></div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'k4',
+        num: 4,
+        icon: '🧂',
+        title: 'Muối (Tên gọi, Tính tan, Tính chất & Điều chế)',
+        badge: 'Hóa học',
+        content: `
+          <div class="space-y-4 text-slate-800">
+            <div>
+              <h4 class="font-extrabold text-emerald-700 mb-1">a) Khái niệm, tên gọi và tính tan</h4>
+              <p class="mb-2">• <strong>Muối</strong> là hợp chất được tạo ra khi thay thế ion H<sup>+</sup> trong phân tử acid bằng ion kim loại hoặc ion ammonium (NH<sub>4</sub><sup>+</sup>). <em>Tên muối:</em> tên kim loại (hóa trị - nếu có) (hoặc ammonium) + tên gốc acid.</p>
+              <div class="overflow-x-auto rounded-2xl border border-emerald-200 mb-3">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-emerald-50 text-emerald-900 font-bold">
+                    <tr><th class="p-2.5">Gốc acid</th><th class="p-2.5">Tên gốc acid</th><th class="p-2.5">Ví dụ muối</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-emerald-100 bg-white">
+                    <tr><td class="p-2.5 font-bold">Cl<sup>−</sup></td><td class="p-2.5">chloride</td><td class="p-2.5">MgCl<sub>2</sub>: magnesium chloride</td></tr>
+                    <tr><td class="p-2.5 font-bold">NO<sub>3</sub><sup>−</sup></td><td class="p-2.5">nitrate</td><td class="p-2.5">Ca(NO<sub>3</sub>)<sub>2</sub>: calcium nitrate</td></tr>
+                    <tr><td class="p-2.5 font-bold">SO<sub>4</sub><sup>2−</sup></td><td class="p-2.5">sulfate</td><td class="p-2.5">MgSO<sub>4</sub>: magnesium sulfate</td></tr>
+                    <tr><td class="p-2.5 font-bold">CO<sub>3</sub><sup>2−</sup></td><td class="p-2.5">carbonate</td><td class="p-2.5">CaCO<sub>3</sub>: calcium carbonate</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+                <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-200">
+                  <strong class="text-emerald-800">✅ Muối tan tốt:</strong> Tất cả muối nitrate (–NO<sub>3</sub>), muối Na, K, NH<sub>4</sub><sup>+</sup>; hầu hết muối chloride (trừ <strong>AgCl</strong> không tan) và muối sulfate (trừ <strong>BaSO<sub>4</sub></strong> không tan, CaSO<sub>4</sub> ít tan).
+                </div>
+                <div class="p-3 bg-rose-50 rounded-2xl border border-rose-200">
+                  <strong class="text-rose-800">⛔ Muối không tan:</strong> Hầu hết muối carbonate (=CO<sub>3</sub>), phosphate (≡PO<sub>4</sub>), sulfite (=SO<sub>3</sub>) (trừ muối của Na, K, NH<sub>4</sub><sup>+</sup>). VD: <strong>AgCl, CaCO<sub>3</sub></strong> không tan.
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-extrabold text-emerald-700 mb-1">b) Tính chất hóa học của muối</h4>
+              <div class="space-y-1.5 text-sm">
+                <div class="chem-eq"><strong>+ Kim loại mạnh hơn:</strong> Fe + CuSO<sub>4</sub> → FeSO<sub>4</sub> + Cu</div>
+                <div class="chem-eq"><strong>+ Acid (sinh khí/acid yếu hơn):</strong> CaCO<sub>3</sub> + 2HCl → CaCl<sub>2</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</div>
+                <div class="chem-eq"><strong>+ Dung dịch base (có kết tủa):</strong> CuSO<sub>4</sub> + 2NaOH → Cu(OH)<sub>2</sub>↓ (xanh) + Na<sub>2</sub>SO<sub>4</sub></div>
+                <div class="chem-eq"><strong>+ Dung dịch muối (kết tủa/khí):</strong> Na<sub>2</sub>CO<sub>3</sub> + BaCl<sub>2</sub> → BaCO<sub>3</sub>↓ + 2NaCl</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 bg-emerald-50 rounded-2xl border border-emerald-200 text-sm">
+              <strong class="text-emerald-900">c) Phương pháp điều chế muối (3 bước):</strong>
+              <p class="mt-1"><strong>B1:</strong> Chọn acid theo gốc muối (nitrate → HNO<sub>3</sub>; sulfate → H<sub>2</sub>SO<sub>4</sub>; chloride → HCl). <strong>B2:</strong> Chọn chất chứa kim loại (base, oxide, muối carbonate), viết và cân bằng PTHH. <strong>B3:</strong> Muối carbonate + acid sinh khí CO<sub>2</sub>↑; còn base và oxide không sinh khí.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'k5',
+        num: 5,
+        icon: '🌱',
+        title: 'Phân bón hóa học',
+        badge: 'Hóa học',
+        content: `
+          <div class="space-y-3.5 text-slate-800">
+            <div class="overflow-x-auto rounded-2xl border border-emerald-200">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-emerald-50 text-emerald-900 font-bold">
+                  <tr><th class="p-2.5">Nhóm</th><th class="p-2.5">Nguyên tố tiêu biểu</th><th class="p-2.5">Vai trò / ghi nhớ</th></tr>
+                </thead>
+                <tbody class="divide-y divide-emerald-100 bg-white">
+                  <tr><td class="p-2.5 font-bold">Đa lượng</td><td class="p-2.5 font-bold text-emerald-700">N, P, K</td><td class="p-2.5">N: thân, cành, lá; P: rễ, ra hoa, quả; K: cứng cáp, chống chịu.</td></tr>
+                  <tr><td class="p-2.5 font-bold">Trung lượng</td><td class="p-2.5">Ca, Mg, S</td><td class="p-2.5">Cần với lượng trung bình.</td></tr>
+                  <tr><td class="p-2.5 font-bold">Vi lượng</td><td class="p-2.5">Fe, Zn, Cu, B, Mn, Mo</td><td class="p-2.5">Cần với lượng rất nhỏ.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-emerald-200">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-green-50 text-green-900 font-bold">
+                  <tr><th class="p-2.5">Loại phân</th><th class="p-2.5">Nguyên tố chính</th><th class="p-2.5">Vai trò đối với cây trồng</th></tr>
+                </thead>
+                <tbody class="divide-y divide-emerald-100 bg-white">
+                  <tr><td class="p-2.5 font-bold">Phân đạm</td><td class="p-2.5">Nitrogen (N)</td><td class="p-2.5">Kích thích sinh trưởng, phát triển nhanh, nhiều hạt, củ, quả.</td></tr>
+                  <tr><td class="p-2.5 font-bold">Phân lân</td><td class="p-2.5">Phosphorus (P)</td><td class="p-2.5">Kích thích rễ phát triển, đẻ nhánh, nảy chồi, ra hoa, kết quả.</td></tr>
+                  <tr><td class="p-2.5 font-bold">Phân kali</td><td class="p-2.5">Potassium (K)</td><td class="p-2.5">Giúp cây cứng cáp, tăng hấp thụ nước/dinh dưỡng, chống rét, hạn, sâu bệnh.</td></tr>
+                  <tr><td class="p-2.5 font-bold">Phân hỗn hợp</td><td class="p-2.5">N, P, K</td><td class="p-2.5">Cung cấp đồng thời cả 3 nguyên tố dinh dưỡng đa lượng.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-sm">
+              <strong>Biện pháp hạn chế ô nhiễm:</strong> Bón phân theo nguyên tắc <strong>4 đúng</strong> (đúng loại, đúng liều lượng, đúng thời điểm, đúng cách); tăng cường phân hữu cơ đã xử lí, tránh bón dư thừa.
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'k6',
+        num: 6,
+        icon: '⚖️',
+        title: 'Khối lượng riêng',
+        badge: 'Vật lí',
+        content: `
+          <div class="space-y-3 text-slate-800">
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-emerald-900">Định nghĩa & Công thức:</div>
+                <p class="text-sm">Khối lượng riêng của một chất là khối lượng của một đơn vị thể tích chất đó.</p>
+              </div>
+              <div class="px-4 py-2 rounded-xl bg-white border-2 border-emerald-500 font-extrabold text-emerald-800 text-lg">
+                D = m / V
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white border-2 border-emerald-200 text-sm space-y-1">
+              <div class="font-extrabold text-emerald-900">📌 Đổi đơn vị cần nhớ:</div>
+              <div>• Đơn vị SI: <strong>kg/m<sup>3</sup></strong>. Đơn vị thông dụng: <strong>g/cm<sup>3</sup>, g/mL</strong>.</div>
+              <div>• 1 kg = 1 000 g &nbsp;|&nbsp; 1 mL = 1 cm<sup>3</sup> &nbsp;|&nbsp; 1 m<sup>3</sup> = 1 000 000 cm<sup>3</sup>.</div>
+              <div>• <strong>1 g/cm<sup>3</sup> = 1 g/mL = 1 000 kg/m<sup>3</sup></strong> &nbsp;|&nbsp; 1 mL = 0,000001 m<sup>3</sup>.</div>
+            </div>
+            <ul class="space-y-1.5 text-sm">
+              <li>• <strong>Vật hình hộp chữ nhật:</strong> V = chiều dài × chiều rộng × chiều cao → D = m / V.</li>
+              <li>• <strong>Chất lỏng:</strong> m = m<sub>2</sub> − m<sub>1</sub> (bình có nước trừ bình rỗng) → D = m / V. Tính thể tích của m': V' = m' / D.</li>
+              <li>• <strong>Vật rắn không thấm nước, hình bất kì:</strong> V = V<sub>2</sub> − V<sub>1</sub> (mực nước sau trừ mực nước đầu) → D = m / V.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'k7',
+        num: 7,
+        icon: '📐',
+        title: 'Áp suất trên một bề mặt',
+        badge: 'Vật lí',
+        content: `
+          <div class="space-y-3 text-slate-800">
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-emerald-900">Định nghĩa:</div>
+                <p class="text-sm">Áp suất là độ lớn của áp lực trên một đơn vị diện tích bị ép.</p>
+              </div>
+              <div class="px-4 py-2 rounded-xl bg-white border-2 border-emerald-500 font-extrabold text-emerald-800 text-lg">
+                p = F / S
+              </div>
+            </div>
+            <ul class="space-y-1.5 text-sm">
+              <li>• <strong>F:</strong> áp lực (đơn vị: Newton, kí hiệu <strong>N</strong>).</li>
+              <li>• <strong>S:</strong> diện tích bị ép (đơn vị: <strong>m<sup>2</sup></strong>).</li>
+              <li>• <strong>p:</strong> áp suất (đơn vị: N/m<sup>2</sup> hay pascal, kí hiệu <strong>Pa</strong>; <strong>1 Pa = 1 N/m<sup>2</sup></strong>).</li>
+            </ul>
+          </div>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 3. DATA PHẦN 2: BÀI TẬP GỐC TỪ TÀI LIỆU (CHÍNH XÁC TỪNG CÂU TỪNG CHỮ)
+    // =========================================================================
+    const exercisesData = [
+      {
+        id: 'ex4c',
+        label: 'Mục 4c (Trang 2)',
+        tag: 'Điều chế muối',
+        question: `
+          <p class="font-bold mb-2">Hoàn thành các phương trình sau:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm font-mono bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <div>1) Ca(OH)<sub>2</sub> + ... HNO<sub>3</sub> → ... + ...</div>
+            <div>2) CaCO<sub>3</sub> + ... HNO<sub>3</sub> → ... + ... + ...</div>
+            <div>3) Ca(OH)<sub>2</sub> + ... HCl → ... + ...</div>
+            <div>4) CaCO<sub>3</sub> + ... HCl → ... + ... + ...</div>
+            <div>5) ZnO + H<sub>2</sub>SO<sub>4</sub> → ... + ...</div>
+            <div>6) ZnCO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → ... + ... + ...</div>
+            <div>7) ZnCO<sub>3</sub> + 2HCl → ... + ... + ...</div>
+          </div>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Base / Oxide base + Acid → Muối + Nước</strong> (KHÔNG sinh khí).</li>
+            <li>• <strong>Muối carbonate (=CO<sub>3</sub>) + Acid → Muối mới + CO<sub>2</sub>↑ + H<sub>2</sub>O</strong> (vì H<sub>2</sub>CO<sub>3</sub> yếu tự phân hủy thành CO<sub>2</sub> và nước).</li>
+            <li>• <strong>Mẹo ghép công thức muối:</strong> Ca (hóa trị II), Zn (hóa trị II); gốc NO<sub>3</sub> (I), Cl (I), SO<sub>4</sub> (II) → Ca(NO<sub>3</sub>)<sub>2</sub>, CaCl<sub>2</sub>, ZnSO<sub>4</sub>, ZnCl<sub>2</sub>.</li>
+          </ul>
+        `,
+        answer: `
+          <div class="space-y-1.5">
+            <div class="chem-eq">1) Ca(OH)<sub>2</sub> + <strong>2</strong>HNO<sub>3</sub> → <strong>Ca(NO<sub>3</sub>)<sub>2</sub> + 2H<sub>2</sub>O</strong></div>
+            <div class="chem-eq">2) CaCO<sub>3</sub> + <strong>2</strong>HNO<sub>3</sub> → <strong>Ca(NO<sub>3</sub>)<sub>2</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</strong></div>
+            <div class="chem-eq">3) Ca(OH)<sub>2</sub> + <strong>2</strong>HCl → <strong>CaCl<sub>2</sub> + 2H<sub>2</sub>O</strong></div>
+            <div class="chem-eq">4) CaCO<sub>3</sub> + <strong>2</strong>HCl → <strong>CaCl<sub>2</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</strong></div>
+            <div class="chem-eq">5) ZnO + H<sub>2</sub>SO<sub>4</sub> → <strong>ZnSO<sub>4</sub> + H<sub>2</sub>O</strong></div>
+            <div class="chem-eq">6) ZnCO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → <strong>ZnSO<sub>4</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</strong></div>
+            <div class="chem-eq">7) ZnCO<sub>3</sub> + 2HCl → <strong>ZnCl<sub>2</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</strong></div>
+          </div>
+        `
+      },
+      {
+        id: 'ex1',
+        label: 'Bài 1',
+        tag: 'Phân loại & Gọi tên Base',
+        question: `
+          <p><strong>a)</strong> Cho các hydroxide: NaOH, KOH, Fe(OH)<sub>2</sub>, Fe(OH)<sub>3</sub>, Cu(OH)<sub>2</sub> và Mg(OH)<sub>2</sub>. Hãy phân loại chúng thành base tan (kiềm) và base không tan hoặc rất ít tan trong nước.</p>
+          <p class="mt-2"><strong>b)</strong> Đọc tên hai base tan trong danh sách trên.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Mẹo nhớ 4 kiềm tan quen thuộc:</strong> <em>"Khi Nào Bạn Cần"</em> → <strong>K</strong>OH, <strong>Na</strong>OH, <strong>Ba</strong>(OH)<sub>2</sub>, <strong>Ca</strong>(OH)<sub>2</sub>. Các hydroxide kim loại khác như Fe, Cu, Mg đều không tan hoặc rất ít tan.</li>
+            <li>• <strong>Cách đọc tên base:</strong> Tên kim loại (kèm hóa trị nếu nhiều hóa trị) + <strong>hydroxide</strong>.</li>
+          </ul>
+        `,
+        answer: `
+          <p><strong>a) Phân loại:</strong></p>
+          <ul class="list-disc pl-5 mt-1 mb-2 space-y-1">
+            <li><strong>Base tan (kiềm):</strong> NaOH, KOH.</li>
+            <li><strong>Base không tan hoặc rất ít tan:</strong> Fe(OH)<sub>2</sub>, Fe(OH)<sub>3</sub>, Cu(OH)<sub>2</sub>, Mg(OH)<sub>2</sub>.</li>
+          </ul>
+          <p><strong>b) Đọc tên hai base tan:</strong></p>
+          <ul class="list-disc pl-5 mt-1 space-y-1">
+            <li><strong>NaOH:</strong> sodium hydroxide.</li>
+            <li><strong>KOH:</strong> potassium hydroxide.</li>
+          </ul>
+        `
+      },
+      {
+        id: 'ex2',
+        label: 'Bài 2',
+        tag: 'Quỳ tím & Phản ứng trung hòa',
+        question: `
+          <p><strong>a)</strong> Nêu hiện tượng khi nhúng giấy quỳ tím lần lượt vào dung dịch Ba(OH)<sub>2</sub> và KOH, HCl.</p>
+          <p class="mt-2"><strong>b)</strong> Viết phương trình hóa học khi cho Mg(OH)<sub>2</sub>, Cu(OH)<sub>2</sub>, Ba(OH)<sub>2</sub> và KOH tác dụng lần lượt với H<sub>2</sub>SO<sub>4</sub>, HCl. Nêu công thức muối tạo thành.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Chất chỉ thị quỳ tím:</strong> Gặp <strong>Acid (HCl, H<sub>2</sub>SO<sub>4</sub>)</strong> → hóa <strong>đỏ</strong>; gặp <strong>Kiềm (Ba(OH)<sub>2</sub>, KOH, NaOH)</strong> → hóa <strong>xanh</strong>.</li>
+            <li>• <strong>Phản ứng trung hòa:</strong> Base + Acid → Muối + Nước. Chú ý cân bằng nhóm (OH) với nguyên tử H để tạo đủ phân tử H<sub>2</sub>O.</li>
+          </ul>
+        `,
+        answer: `
+          <p><strong>a) Hiện tượng nhúng giấy quỳ tím:</strong></p>
+          <ul class="list-disc pl-5 mt-1 mb-3 space-y-1">
+            <li>Vào dung dịch Ba(OH)<sub>2</sub> và KOH: quỳ tím chuyển sang <strong>màu xanh</strong>.</li>
+            <li>Vào dung dịch HCl: quỳ tím chuyển sang <strong>màu đỏ</strong>.</li>
+          </ul>
+          <p><strong>b) 8 phương trình hóa học & công thức muối tạo thành:</strong></p>
+          <div class="mt-2 space-y-1.5 text-sm">
+            <div class="chem-eq">1) Mg(OH)<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> → <strong>MgSO<sub>4</sub></strong> + 2H<sub>2</sub>O &nbsp;(Muối: MgSO<sub>4</sub>)</div>
+            <div class="chem-eq">2) Mg(OH)<sub>2</sub> + 2HCl → <strong>MgCl<sub>2</sub></strong> + 2H<sub>2</sub>O &nbsp;(Muối: MgCl<sub>2</sub>)</div>
+            <div class="chem-eq">3) Cu(OH)<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> → <strong>CuSO<sub>4</sub></strong> + 2H<sub>2</sub>O &nbsp;(Muối: CuSO<sub>4</sub>)</div>
+            <div class="chem-eq">4) Cu(OH)<sub>2</sub> + 2HCl → <strong>CuCl<sub>2</sub></strong> + 2H<sub>2</sub>O &nbsp;(Muối: CuCl<sub>2</sub>)</div>
+            <div class="chem-eq">5) Ba(OH)<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> → <strong>BaSO<sub>4</sub>↓</strong> + 2H<sub>2</sub>O &nbsp;(Muối: BaSO<sub>4</sub>)</div>
+            <div class="chem-eq">6) Ba(OH)<sub>2</sub> + 2HCl → <strong>BaCl<sub>2</sub></strong> + 2H<sub>2</sub>O &nbsp;(Muối: BaCl<sub>2</sub>)</div>
+            <div class="chem-eq">7) 2KOH + H<sub>2</sub>SO<sub>4</sub> → <strong>K<sub>2</sub>SO<sub>4</sub></strong> + 2H<sub>2</sub>O &nbsp;(Muối: K<sub>2</sub>SO<sub>4</sub>)</div>
+            <div class="chem-eq">8) KOH + HCl → <strong>KCl</strong> + H<sub>2</sub>O &nbsp;(Muối: KCl)</div>
+          </div>
+        `
+      },
+      {
+        id: 'ex3',
+        label: 'Bài 3',
+        tag: 'Phân loại & Tính chất Oxide',
+        question: `
+          <p><strong>a)</strong> Phân loại các oxide P<sub>2</sub>O<sub>5</sub>, CuO, SO<sub>3</sub> và CaO thành oxide acid và oxide base.</p>
+          <p class="mt-1.5"><strong>b)</strong> Viết phương trình hóa học khi CuO tác dụng với dung dịch HCl và khi SO<sub>2</sub> tác dụng với dung dịch Ca(OH)<sub>2</sub> dư.</p>
+          <p class="mt-1.5"><strong>c)</strong> Trong các oxide SO<sub>2</sub>, Fe<sub>2</sub>O<sub>3</sub>, CO<sub>2</sub> và SO<sub>3</sub>, chất nào phản ứng với dung dịch HCl? Viết phương trình.</p>
+          <p class="mt-1.5"><strong>d)</strong> Trong các oxide Fe<sub>2</sub>O<sub>3</sub>, CO<sub>2</sub>, MgO và CuO, chất nào phản ứng với dung dịch NaOH ở điều kiện thường? Viết phương trình.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Oxide base (oxide kim loại)</strong> chỉ tác dụng với <strong>Acid</strong> → Muối + Nước.</li>
+            <li>• <strong>Oxide acid (oxide phi kim)</strong> chỉ tác dụng với <strong>Base (kiềm)</strong> → Muối + Nước.</li>
+            <li>• <em>Mẹo nhớ nhanh:</em> "Trái dấu thì hút nhau" → Base gặp Acid; Acid gặp Base!</li>
+          </ul>
+        `,
+        answer: `
+          <div class="space-y-2.5">
+            <div><strong>a) Phân loại:</strong> Oxide acid: <strong>P<sub>2</sub>O<sub>5</sub>, SO<sub>3</sub></strong>. Oxide base: <strong>CuO, CaO</strong>.</div>
+            <div>
+              <strong>b) Phương trình hóa học:</strong>
+              <div class="chem-eq">CuO + 2HCl → CuCl<sub>2</sub> + H<sub>2</sub>O</div>
+              <div class="chem-eq">SO<sub>2</sub> + Ca(OH)<sub>2</sub> → CaSO<sub>3</sub>↓ + H<sub>2</sub>O</div>
+            </div>
+            <div>
+              <strong>c) Chất tác dụng với HCl là Fe<sub>2</sub>O<sub>3</sub></strong> (oxide base duy nhất trong nhóm):
+              <div class="chem-eq">Fe<sub>2</sub>O<sub>3</sub> + 6HCl → 2FeCl<sub>3</sub> + 3H<sub>2</sub>O</div>
+            </div>
+            <div>
+              <strong>d) Chất tác dụng với NaOH là CO<sub>2</sub></strong> (oxide acid duy nhất trong nhóm):
+              <div class="chem-eq">CO<sub>2</sub> + 2NaOH → Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O</div>
+              <p class="text-xs text-slate-600">(Nếu CO<sub>2</sub> dư tạo muối acid: CO<sub>2</sub> + NaOH → NaHCO<sub>3</sub>)</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'ex4',
+        label: 'Bài 4',
+        tag: 'Tên gọi & Tính tan của Muối',
+        question: `
+          <p><strong>a)</strong> Đọc tên các muối MgCl<sub>2</sub> và MgSO<sub>4</sub>, NH<sub>4</sub>Cl, Ca(NO<sub>3</sub>)<sub>2</sub>, CuSO<sub>4</sub>.</p>
+          <p class="mt-2"><strong>b)</strong> Cho biết AgCl, NaNO<sub>3</sub>, BaSO<sub>4</sub> và CaCO<sub>3</sub> là muối tan hay không tan trong nước.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Tên muối:</strong> Tên kim loại (hoặc ammonium) + (hóa trị nếu kim loại có nhiều hóa trị như Cu, Fe) + tên gốc acid (Cl: chloride, SO<sub>4</sub>: sulfate, NO<sub>3</sub>: nitrate).</li>
+            <li>• <strong>Quy tắc tính tan cần thuộc lòng:</strong> Mọi muối của Na, K, NH<sub>4</sub><sup>+</sup>, –NO<sub>3</sub> đều <strong>TAN</strong>. Nhớ 3 "kết tủa kinh điển" <strong>KHÔNG TAN</strong>: <strong>AgCl, BaSO<sub>4</sub>, CaCO<sub>3</sub></strong>.</li>
+          </ul>
+        `,
+        answer: `
+          <p><strong>a) Đọc tên các muối:</strong></p>
+          <ul class="list-disc pl-5 mt-1 mb-3 space-y-1">
+            <li><strong>MgCl<sub>2</sub>:</strong> magnesium chloride</li>
+            <li><strong>MgSO<sub>4</sub>:</strong> magnesium sulfate</li>
+            <li><strong>NH<sub>4</sub>Cl:</strong> ammonium chloride</li>
+            <li><strong>Ca(NO<sub>3</sub>)<sub>2</sub>:</strong> calcium nitrate</li>
+            <li><strong>CuSO<sub>4</sub>:</strong> copper(II) sulfate</li>
+          </ul>
+          <p><strong>b) Tính tan trong nước:</strong></p>
+          <ul class="list-disc pl-5 mt-1 space-y-1">
+            <li><strong>Muối tan:</strong> NaNO<sub>3</sub>.</li>
+            <li><strong>Muối không tan:</strong> AgCl, BaSO<sub>4</sub>, CaCO<sub>3</sub>.</li>
+          </ul>
+        `
+      },
+      {
+        id: 'ex5',
+        label: 'Bài 5',
+        tag: 'Hiện tượng & PTHH của Muối',
+        question: `
+          <p><strong>a)</strong> Khi cho dung dịch copper(II) sulfate tác dụng với dung dịch sodium hydroxide, hiện tượng gì xảy ra? Viết phương trình hóa học.</p>
+          <p class="mt-2"><strong>b)</strong> Khi cho calcium carbonate tác dụng với dung dịch hydrochloric acid, hiện tượng gì xảy ra? Viết phương trình hóa học.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>a) Muối + Dung dịch base:</strong> Tạo base mới Cu(OH)<sub>2</sub> là <strong>kết tủa màu xanh lam</strong>.</li>
+            <li>• <strong>b) Muối carbonate + Acid:</strong> CaCO<sub>3</sub> (chất rắn) tan dần và xuất hiện <strong>bọt khí không màu (CO<sub>2</sub>)</strong> thoát ra.</li>
+          </ul>
+        `,
+        answer: `
+          <div class="space-y-3">
+            <div>
+              <strong>a) Hiện tượng:</strong> Xuất hiện <strong>kết tủa màu xanh lam</strong> (Cu(OH)<sub>2</sub>).
+              <div class="chem-eq">CuSO<sub>4</sub> + 2NaOH → Cu(OH)<sub>2</sub>↓ + Na<sub>2</sub>SO<sub>4</sub></div>
+            </div>
+            <div>
+              <strong>b) Hiện tượng:</strong> Chất rắn màu trắng (CaCO<sub>3</sub>) <strong>tan dần</strong> và có <strong>sủi bọt khí không màu</strong> (CO<sub>2</sub>) thoát ra.
+              <div class="chem-eq">CaCO<sub>3</sub> + 2HCl → CaCl<sub>2</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'ex6',
+        label: 'Bài 6',
+        tag: 'Điều chế Muối',
+        question: `
+          <p><strong>a)</strong> Viết hai phương trình hóa học điều chế MgCl<sub>2</sub> lần lượt từ MgO và MgCO<sub>3</sub>.</p>
+          <p class="mt-2"><strong>b)</strong> Viết hai phương trình hóa học điều chế KNO<sub>3</sub> lần lượt từ KOH và K<sub>2</sub>CO<sub>3</sub>.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Bước 1 (Chọn acid):</strong> Muốn tạo muối <strong>–Cl</strong> (MgCl<sub>2</sub>) → dùng acid <strong>HCl</strong>. Muốn tạo muối <strong>–NO<sub>3</sub></strong> (KNO<sub>3</sub>) → dùng acid <strong>HNO<sub>3</sub></strong>.</li>
+            <li>• <strong>Bước 2:</strong> Oxide/Base + Acid → Muối + H<sub>2</sub>O; Muối carbonate + Acid → Muối + CO<sub>2</sub>↑ + H<sub>2</sub>O.</li>
+          </ul>
+        `,
+        answer: `
+          <div class="space-y-2.5">
+            <div>
+              <strong>a) Điều chế MgCl<sub>2</sub> (dùng HCl):</strong>
+              <div class="chem-eq">MgO + 2HCl → MgCl<sub>2</sub> + H<sub>2</sub>O</div>
+              <div class="chem-eq">MgCO<sub>3</sub> + 2HCl → MgCl<sub>2</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</div>
+            </div>
+            <div>
+              <strong>b) Điều chế KNO<sub>3</sub> (dùng HNO<sub>3</sub>):</strong>
+              <div class="chem-eq">KOH + HNO<sub>3</sub> → KNO<sub>3</sub> + H<sub>2</sub>O</div>
+              <div class="chem-eq">K<sub>2</sub>CO<sub>3</sub> + 2HNO<sub>3</sub> → 2KNO<sub>3</sub> + CO<sub>2</sub>↑ + H<sub>2</sub>O</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'ex7',
+        label: 'Bài 7',
+        tag: 'Khối lượng riêng (Bình chia độ)',
+        question: `
+          <p>Một vật rắn đồng chất, không thấm nước, có hình dạng bất kì và khối lượng <strong>213 g</strong>. Khi nhúng chìm hoàn toàn vật vào bình chia độ, mực nước trong bình tăng từ <strong>35 mL</strong> lên <strong>65 mL</strong>. Tính khối lượng riêng của vật.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Bước 1:</strong> Thể tích vật rắn bằng độ dâng mực nước: <strong>V = V<sub>2</sub> − V<sub>1</sub></strong> (nhớ <strong>1 mL = 1 cm<sup>3</sup></strong>).</li>
+            <li>• <strong>Bước 2:</strong> Tính khối lượng riêng theo công thức <strong>D = m / V</strong> (đơn vị g/cm<sup>3</sup>).</li>
+            <li>• <strong>Bước 3 (đổi ra SI):</strong> Nhân thêm <strong>1 000</strong> để đổi từ g/cm<sup>3</sup> sang kg/m<sup>3</sup>.</li>
+          </ul>
+        `,
+        answer: `
+          <div class="space-y-1.5">
+            <p><strong>Tóm tắt:</strong> m = 213 g; V<sub>1</sub> = 35 mL; V<sub>2</sub> = 65 mL. Tính D = ?</p>
+            <p><strong>Giải:</strong></p>
+            <p>• Thể tích của vật rắn là: V = V<sub>2</sub> − V<sub>1</sub> = 65 − 35 = <strong>30 mL = 30 cm<sup>3</sup></strong>.</p>
+            <p>• Khối lượng riêng của vật là:</p>
+            <div class="chem-eq">D = m / V = 213 / 30 = <strong>7,1 g/cm<sup>3</sup></strong> = <strong>7 100 kg/m<sup>3</sup></strong></div>
+          </div>
+        `
+      },
+      {
+        id: 'ex8',
+        label: 'Bài 8',
+        tag: 'Khối lượng riêng (Hình hộp & Đổi đơn vị)',
+        question: `
+          <p><strong>a)</strong> Một vật có khối lượng 360 g, thể tích 80 cm<sup>3</sup>. Tính khối lượng riêng của vật theo g/cm<sup>3</sup> và kg/m<sup>3</sup>.</p>
+          <p class="mt-1.5"><strong>b)</strong> Một vật có khối lượng 315 g, thể tích 45 cm<sup>3</sup>. Tính khối lượng riêng của vật theo g/cm<sup>3</sup> và kg/m<sup>3</sup>.</p>
+          <p class="mt-1.5"><strong>c)</strong> Một khối chì hình hộp chữ nhật có khối lượng 1 356 g, kích thước 6 cm × 5 cm × 4 cm. Tính thể tích và khối lượng riêng của khối chì theo g/cm<sup>3</sup> và kg/m<sup>3</sup>.</p>
+          <p class="mt-1.5"><strong>d)</strong> Một khối đồng hình hộp chữ nhật có khối lượng 1 068 g, kích thước 8 cm × 5 cm × 3 cm. Tính thể tích và khối lượng riêng của khối đồng theo g/cm<sup>3</sup> và kg/m<sup>3</sup>.</p>
+        `,
+        coreKnowledge: `
+          <ul class="space-y-1.5">
+            <li>• <strong>Công thức tính thể tích hình hộp chữ nhật:</strong> V = dài × rộng × cao (cm<sup>3</sup>).</li>
+            <li>• <strong>Công thức khối lượng riêng:</strong> D = m / V (g/cm<sup>3</sup>).</li>
+            <li>• <strong>Đổi đơn vị cực nhanh:</strong> 1 g/cm<sup>3</sup> = 1 000 kg/m<sup>3</sup> (chỉ việc lấy kết quả g/cm<sup>3</sup> nhân với 1 000).</li>
+          </ul>
+        `,
+        answer: `
+          <div class="space-y-2 text-sm sm:text-base">
+            <div class="chem-eq"><strong>a)</strong> D = 360 / 80 = <strong>4,5 g/cm<sup>3</sup></strong> = <strong>4 500 kg/m<sup>3</sup></strong></div>
+            <div class="chem-eq"><strong>b)</strong> D = 315 / 45 = <strong>7 g/cm<sup>3</sup></strong> = <strong>7 000 kg/m<sup>3</sup></strong></div>
+            <div class="chem-eq"><strong>c)</strong> V = 6 × 5 × 4 = <strong>120 cm<sup>3</sup></strong> → D = 1 356 / 120 = <strong>11,3 g/cm<sup>3</sup></strong> = <strong>11 300 kg/m<sup>3</sup></strong></div>
+            <div class="chem-eq"><strong>d)</strong> V = 8 × 5 × 3 = <strong>120 cm<sup>3</sup></strong> → D = 1 068 / 120 = <strong>8,9 g/cm<sup>3</sup></strong> = <strong>8 900 kg/m<sup>3</sup></strong></div>
+          </div>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 4. DATA PHẦN 3: 14 CÂU THỰC HÀNH (TƯƠNG TỰ & ĐỔI SỐ LIỆU ĐỘNG)
+    // =========================================================================
+    const mathVariants = [
+      {
+        p12: { m: 234, v1: 40, v2: 70, ans: 7.8 },
+        p13: { m: 540, v: 200, ans: 2.7 },
+        p14: { m: 1580, a: 10, b: 5, c: 4, ans: 7.9 }
+      },
+      {
+        p12: { m: 195, v1: 25, v2: 50, ans: 7.8 },
+        p13: { m: 420, v: 60, ans: 7 },
+        p14: { m: 1130, a: 5, b: 5, c: 4, ans: 11.3 }
+      },
+      {
+        p12: { m: 356, v1: 50, v2: 90, ans: 8.9 },
+        p13: { m: 405, v: 150, ans: 2.7 },
+        p14: { m: 1080, a: 8, b: 5, c: 3, ans: 9 }
+      }
+    ];
+
+    function buildPracticeQuestions(variantIdx) {
+      const mv = mathVariants[variantIdx % mathVariants.length];
+      const v12 = mv.p12.v2 - mv.p12.v1;
+      const v14 = mv.p14.a * mv.p14.b * mv.p14.c;
+
+      return [
+        {
+          id: 'p1',
+          type: 'mcq',
+          ref: 'Tương tự Mục 1',
+          question: 'Phản ứng nào sau đây là phản ứng TỎA NHIỆT?',
+          options: [
+            'Đốt cháy khí methane (CH₄) trong bếp gas để đun nấu',
+            'Nhiệt phân đá vôi (CaCO₃) cần nung nóng liên tục',
+            'Hòa tan viên sủi làm cốc nước mát lạnh hơn',
+            'Quang hợp ở cây xanh hấp thụ ánh sáng'
+          ],
+          correctIdx: 0,
+          explain: 'Đốt cháy nhiên liệu (methane, carbon, xăng, dầu hỏa) giải phóng nhiệt lượng ra môi trường nên là phản ứng tỏa nhiệt.'
+        },
+        {
+          id: 'p2',
+          type: 'mcq',
+          ref: 'Tương tự Bài 1a',
+          question: 'Dãy nào sau đây chỉ gồm các base tan trong nước (kiềm)?',
+          options: [
+            'NaOH, Cu(OH)₂, KOH',
+            'NaOH, KOH, Ba(OH)₂',
+            'Fe(OH)₃, Mg(OH)₂, Ba(OH)₂',
+            'Fe(OH)₂, Cu(OH)₂, Mg(OH)₂'
+          ],
+          correctIdx: 1,
+          explain: 'Mẹo "Khi Nào Bạn Cần": KOH, NaOH, Ba(OH)₂, Ca(OH)₂ là các base tan (kiềm). Fe(OH)₂, Fe(OH)₃, Cu(OH)₂, Mg(OH)₂ không tan.'
+        },
+        {
+          id: 'p3',
+          type: 'mcq',
+          ref: 'Tương tự Bài 2a',
+          question: 'Nhúng giấy quỳ tím vào dung dịch NaOH và dung dịch H₂SO₄, màu giấy quỳ tím lần lượt đổi thành:',
+          options: [
+            'Màu đỏ và màu xanh',
+            'Màu hồng và màu xanh',
+            'Màu xanh và màu đỏ',
+            'Không đổi màu và màu đỏ'
+          ],
+          correctIdx: 2,
+          explain: 'NaOH là dung dịch kiềm làm quỳ tím hóa xanh; H₂SO₄ là dung dịch acid làm quỳ tím hóa đỏ.'
+        },
+        {
+          id: 'p4',
+          type: 'mcq',
+          ref: 'Tương tự Bài 2b',
+          question: 'Cho Fe(OH)₃ tác dụng vừa đủ với dung dịch H₂SO₄. Phương trình hóa học nào viết và cân bằng ĐÚNG?',
+          options: [
+            'Fe(OH)₃ + H₂SO₄ → Fe₂(SO₄)₃ + 6H₂O',
+            '2Fe(OH)₃ + 3H₂SO₄ → Fe₂(SO₄)₃ + 6H₂O',
+            '2Fe(OH)₃ + 3H₂SO₄ → Fe₂(SO₄)₃ + 3H₂O',
+            'Fe(OH)₃ + 3H₂SO₄ → Fe(SO₄)₃ + 3H₂O'
+          ],
+          correctIdx: 1,
+          explain: 'Cân bằng đúng: 2Fe(OH)₃ + 3H₂SO₄ → Fe₂(SO₄)₃ + 6H₂O (2 Fe, 3 nhóm SO₄, 12 H và 6 O tạo 6H₂O).'
+        },
+        {
+          id: 'p5',
+          type: 'mcq',
+          ref: 'Tương tự Bài 3a',
+          question: 'Cặp oxide nào sau đây đều là OXIDE ACID?',
+          options: [
+            'CaO và CuO',
+            'CO₂ và P₂O₅',
+            'SO₃ và MgO',
+            'Al₂O₃ và CO'
+          ],
+          correctIdx: 1,
+          explain: 'CO₂ và P₂O₅ là oxide của phi kim, tác dụng được với dung dịch base nên là oxide acid. (CO là oxide trung tính, Al₂O₃ là oxide lưỡng tính).'
+        },
+        {
+          id: 'p6',
+          type: 'mcq',
+          ref: 'Tương tự Bài 3c',
+          question: 'Trong các oxide sau: CO₂, SO₂, MgO, P₂O₅, chất nào phản ứng được với dung dịch HCl?',
+          options: [
+            'CO₂',
+            'SO₂',
+            'MgO',
+            'P₂O₅'
+          ],
+          correctIdx: 2,
+          explain: 'Chỉ có MgO là oxide base nên phản ứng với acid HCl: MgO + 2HCl → MgCl₂ + H₂O.'
+        },
+        {
+          id: 'p7',
+          type: 'mcq',
+          ref: 'Tương tự Bài 3d',
+          question: 'Trong các oxide sau: CuO, Fe₂O₃, SO₂, CaO, chất nào phản ứng được với dung dịch KOH ở điều kiện thường?',
+          options: [
+            'SO₂',
+            'CuO',
+            'Fe₂O₃',
+            'CaO'
+          ],
+          correctIdx: 0,
+          explain: 'SO₂ là oxide acid nên tác dụng được với dung dịch base KOH: SO₂ + 2KOH → K₂SO₃ + H₂O.'
+        },
+        {
+          id: 'p8',
+          type: 'mcq',
+          ref: 'Tương tự Bài 4a & 4b',
+          question: 'Tên gọi của muối FeSO₄ và tính tan của muối BaSO₄ lần lượt là:',
+          options: [
+            'iron(III) sulfate; muối tan',
+            'iron(II) sulfate; muối không tan',
+            'iron(II) sulfide; muối không tan',
+            'iron(II) sulfate; muối tan'
+          ],
+          correctIdx: 1,
+          explain: 'Trong FeSO₄, Fe có hóa trị II và SO₄ đọc là sulfate → iron(II) sulfate. BaSO₄ là muối không tan trong nước.'
+        },
+        {
+          id: 'p9',
+          type: 'mcq',
+          ref: 'Tương tự Bài 5a & 5b',
+          question: 'Cho dung dịch HCl vào ống nghiệm chứa bột MgCO₃. Hiện tượng quan sát được là:',
+          options: [
+            'Xuất hiện kết tủa màu xanh lam',
+            'Không có hiện tượng gì xảy ra',
+            'Chất rắn tan dần và có bọt khí không màu thoát ra',
+            'Dung dịch chuyển sang màu hồng'
+          ],
+          correctIdx: 2,
+          explain: 'MgCO₃ + 2HCl → MgCl₂ + CO₂↑ + H₂O. Chất rắn tan dần và sủi bọt khí CO₂ không màu.'
+        },
+        {
+          id: 'p10',
+          type: 'mcq',
+          ref: 'Tương tự Bài 6',
+          question: 'Để điều chế muối Zn(NO₃)₂ từ ZnO, ta cho ZnO tác dụng với dung dịch nào?',
+          options: [
+            'Dung dịch HCl',
+            'Dung dịch H₂SO₄',
+            'Dung dịch NaOH',
+            'Dung dịch HNO₃'
+          ],
+          correctIdx: 3,
+          explain: 'Muốn điều chế muối nitrate (–NO₃), ta chọn acid HNO₃: ZnO + 2HNO₃ → Zn(NO₃)₂ + H₂O.'
+        },
+        {
+          id: 'p11',
+          type: 'mcq',
+          ref: 'Tương tự Mục 5 (Phân bón)',
+          question: 'Loại phân bón nào giúp cây cứng cáp, tăng sức chống chịu với thời tiết khắc nghiệt (rét, hạn) và sâu bệnh?',
+          options: [
+            'Phân đạm (N)',
+            'Phân lân (P)',
+            'Phân kali (K)',
+            'Phân vi lượng'
+          ],
+          correctIdx: 2,
+          explain: 'Phân kali cung cấp nguyên tố Potassium (K) giúp cây cứng cáp, tăng khả năng chống chịu rét, hạn và sâu bệnh.'
+        },
+        {
+          id: 'p12',
+          type: 'number',
+          ref: 'Đổi số Bài 7 (Bình chia độ)',
+          question: `Một vật rắn không thấm nước có khối lượng <strong>${mv.p12.m} g</strong>. Khi thả chìm hoàn toàn vào bình chia độ, mực nước tăng từ <strong>${mv.p12.v1} mL</strong> lên <strong>${mv.p12.v2} mL</strong>. Tính khối lượng riêng của vật theo g/cm³.`,
+          unit: 'g/cm³',
+          correctNum: mv.p12.ans,
+          explain: `V = ${mv.p12.v2} − ${mv.p12.v1} = ${v12} mL = ${v12} cm³. Suy ra D = m / V = ${mv.p12.m} / ${v12} = <strong>${mv.p12.ans} g/cm³</strong> (= ${mv.p12.ans * 1000} kg/m³).`
+        },
+        {
+          id: 'p13',
+          type: 'number',
+          ref: 'Đổi số Bài 8a, 8b',
+          question: `Một khối kim loại có khối lượng <strong>${mv.p13.m} g</strong> và thể tích <strong>${mv.p13.v} cm³</strong>. Tính khối lượng riêng của khối kim loại đó theo g/cm³.`,
+          unit: 'g/cm³',
+          correctNum: mv.p13.ans,
+          explain: `Áp dụng công thức D = m / V = ${mv.p13.m} / ${mv.p13.v} = <strong>${mv.p13.ans} g/cm³</strong> (= ${mv.p13.ans * 1000} kg/m³).`
+        },
+        {
+          id: 'p14',
+          type: 'number',
+          ref: 'Đổi số Bài 8c, 8d (Hình hộp)',
+          question: `Một khối kim loại hình hộp chữ nhật có khối lượng <strong>${mv.p14.m} g</strong>, kích thước <strong>${mv.p14.a} cm × ${mv.p14.b} cm × ${mv.p14.c} cm</strong>. Tính khối lượng riêng của khối kim loại đó theo g/cm³.`,
+          unit: 'g/cm³',
+          correctNum: mv.p14.ans,
+          explain: `V = ${mv.p14.a} × ${mv.p14.b} × ${mv.p14.c} = ${v14} cm³. Suy ra D = m / V = ${mv.p14.m} / ${v14} = <strong>${mv.p14.ans} g/cm³</strong> (= ${mv.p14.ans * 1000} kg/m³).`
+        }
+      ];
+    }
+
+    let currentMathVariant = 0;
+    let practiceQuestions = buildPracticeQuestions(currentMathVariant);
+
+    // =========================================================================
+    // 4B. DATA PHẦN 4: TÓM TẮT TRỌNG TÂM & MẸO HAY (MARKDOWN GỌN DỄ HIỂU)
+    // =========================================================================
+    const cheatSheetMarkdown = [
+      '# ⚡ TÓM TẮT TRỌNG TÂM & MẸO LÀM BÀI KHTN 8 (CK1)',
+      '',
+      '## 1. Phản ứng tỏa nhiệt – thu nhiệt',
+      '- **Tỏa nhiệt:** phát ra nhiệt (đốt cháy gas/methane, than, xăng, dầu).',
+      '- **Thu nhiệt:** hút nhiệt vào (nung đá vôi, hòa tan viên sủi thấy lạnh).',
+      '> 💡 **Mẹo nhớ:** Cứ thấy chữ **"đốt cháy"** → chọn ngay **tỏa nhiệt**.',
+      '',
+      '## 2. Acid & Base (Kiềm)',
+      '- **Quỳ tím:** gặp **Acid** (`HCl`, `H₂SO₄`) → hóa **ĐỎ** | gặp **Kiềm** (`NaOH`, `KOH`, `Ba(OH)₂`) → hóa **XANH**.',
+      '- **Phenolphthalein:** gặp **Kiềm** → chuyển màu **HỒNG**.',
+      '- **Phản ứng trung hòa:** `Base + Acid → Muối + H₂O`',
+      '> 💡 **Mẹo thuộc 4 kiềm tan ("Khi Nào Bạn Cần"):** **K**OH, **Na**OH, **Ba**(OH)₂, **Ca**(OH)₂. Các base khác như `Fe(OH)₂`, `Fe(OH)₃`, `Cu(OH)₂`, `Mg(OH)₂` đều **KHÔNG TAN**.',
+      '',
+      '## 3. Oxide (2 nguyên tố, có O)',
+      '- **Oxide base** (kim loại: `CuO`, `CaO`, `MgO`, `Fe₂O₃`) + **Acid** → `Muối + H₂O`',
+      '- **Oxide acid** (phi kim: `CO₂`, `SO₂`, `SO₃`, `P₂O₅`) + **Base** → `Muối + H₂O`',
+      '- **Lưỡng tính:** `Al₂O₃`, `ZnO` (tác dụng cả acid & base).',
+      '- **Trung tính:** `CO`, `NO`, `N₂O` (không tác dụng acid, base, nước).',
+      '> 💡 **Mẹo "Trái dấu hút nhau":** Hỏi chất nào tác dụng **HCl** → chọn **Oxide base**. Hỏi chất nào tác dụng **NaOH / Ca(OH)₂** → chọn **Oxide acid**.',
+      '',
+      '## 4. Muối – Tính tan & Điều chế',
+      '- **Đọc tên gốc:** `-Cl` (chloride), `-NO₃` (nitrate), `=SO₄` (sulfate), `=CO₃` (carbonate).',
+      '- **Nhận biết nhanh:**',
+      '  - `CuSO₄ + NaOH` → kết tủa **xanh lam** `Cu(OH)₂↓`.',
+      '  - Muối `=CO₃` (`CaCO₃`, `MgCO₃`, `ZnCO₃`) + Acid → **sủi bọt khí** `CO₂↑` + `H₂O`.',
+      '- **Điều chế muối:** Muốn tạo muối `-Cl` chọn `HCl`; `-NO₃` chọn `HNO₃`; `=SO₄` chọn `H₂SO₄`.',
+      '> 💡 **Mẹo tính tan 5 giây:**',
+      '> - **Luôn TAN:** Muối có `Na`, `K`, `NH₄`, `-NO₃`.',
+      '> - **3 kết tủa kinh điển KHÔNG TAN:** `AgCl` (trắng), `BaSO₄` (trắng), `CaCO₃` (trắng).',
+      '',
+      '## 5. Phân bón hóa học',
+      '- **Đa lượng (N, P, K):** **N** (Đạm → lá, thân) | **P** (Lân → rễ, hoa, quả) | **K** (Kali → cứng cáp, chống rét/hạn/sâu bệnh).',
+      '- **Bảo vệ môi trường:** Bón phân theo nguyên tắc **4 đúng** (đúng loại, đúng liều lượng, đúng thời điểm, đúng cách).',
+      '> 💡 **Mẹo nhớ N-P-K:** **Đạm – Lá**, **Lân – Rễ/Hoa**, **Kali – Cứng cây**.',
+      '',
+      '## 6. Khối lượng riêng & Áp suất',
+      '- **Khối lượng riêng:** `D = m / V` (suy ra `m = D × V` và `V = m / D`).',
+      '  - Vật hình hộp: `V = dài × rộng × cao`.',
+      '  - Vật hình bất kì (bình chia độ): `V = V₂ − V₁` (nhớ `1 mL = 1 cm³`).',
+      '- **Áp suất:** `p = F / S` (F: N; S: m²; p: Pa, `1 Pa = 1 N/m²`).',
+      '> 💡 **Mẹo đổi đơn vị siêu tốc:** `g/cm³ → kg/m³` chỉ cần **nhân 1 000** (VD: `7,1 g/cm³ = 7 100 kg/m³`).'
+    ].join('\n');
+
+    // =========================================================================
+    // 5. RENDER FUNCTIONS (SINGLE-CARD STEPPER LAYOUT)
+    // =========================================================================
+
+    // --- PHẦN 1: KIẾN THỨC ---
+    function goKnowledge(idx) {
+      if (idx < 0 || idx >= knowledgeData.length) return;
+      playTone('click');
+      gameState.knowledgeIdx = idx;
+      renderKnowledge();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderKnowledge() {
+      const idx = gameState.knowledgeIdx;
+      const item = knowledgeData[idx];
+      const isMastered = gameState.masteredTopics.has(item.id);
+
+      document.getElementById('knowledge-pills').innerHTML = knowledgeData.map((s, i) => {
+        const active = i === idx;
+        const done = gameState.masteredTopics.has(s.id);
+        let cls = 'bg-white text-emerald-900 border-emerald-200 hover:border-emerald-400';
+        if (active) cls = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+        else if (done) cls = 'bg-emerald-50 text-emerald-800 border-emerald-400';
+        return `
+          <button onclick="goKnowledge(${i})"
+            class="shrink-0 px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold transition ${cls}">
+            ${done && !active ? '✓ ' : ''}Mục ${s.num}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('knowledge-stage').innerHTML = `
+        <article class="bg-white rounded-3xl border-2 ${isMastered ? 'border-emerald-400' : 'border-emerald-200'} shadow-md overflow-hidden animate-reveal">
+          <div class="px-5 py-4 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-white border border-emerald-200 flex items-center justify-center text-2xl shrink-0">${item.icon}</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-emerald-700">
+                  Chuyên đề ${item.num} / ${knowledgeData.length} • ${item.badge}
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${item.title}</h2>
+              </div>
+            </div>
+            <button onclick="toggleMasterTopic('${item.id}')"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
+                isMastered
+                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+              }">
+              ${isMastered ? '✅ Đã thuộc' : '⭐ Đã thuộc (+15 XP)'}
+            </button>
+          </div>
+
+          <div class="p-5 sm:p-6 text-base leading-relaxed">
+            ${item.content}
+          </div>
+
+          <div class="px-5 py-4 bg-emerald-50/50 border-t border-emerald-100 flex items-center justify-between gap-3">
+            <button onclick="goKnowledge(${idx - 1})" ${idx === 0 ? 'disabled' : ''}
+              class="btn-game px-4 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-sm font-bold">
+              ⬅️ Trước
+            </button>
+            <span class="text-xs font-bold text-emerald-700">${idx + 1} / ${knowledgeData.length}</span>
+            <button onclick="goKnowledge(${idx + 1})" ${idx === knowledgeData.length - 1 ? 'disabled' : ''}
+              class="btn-game px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Tiếp ➡️
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleMasterTopic(id) {
+      if (gameState.masteredTopics.has(id)) return;
+      gameState.masteredTopics.add(id);
+      playTone('correct');
+      addXP(15, false);
+      showToast('Tuyệt vời! Em đã thuộc thêm 1 chuyên đề (+15 XP) 🌟', 'success');
+      renderKnowledge();
+      if (gameState.masteredTopics.size === knowledgeData.length) {
+        launchConfetti();
+        showToast('🎉 Xuất sắc! Em đã thuộc cả 7 chuyên đề trọng tâm!', 'success');
+      }
+    }
+
+    // --- PHẦN 2: BÀI TẬP GỐC (HIỂN THỊ TỪNG BÀI) ---
+    function goExercise(idx) {
+      if (idx < 0 || idx >= exercisesData.length) return;
+      playTone('click');
+      gameState.exerciseIdx = idx;
+      renderExercises();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderExercises() {
+      const idx = gameState.exerciseIdx;
+      const ex = exercisesData[idx];
+      const isDone = gameState.masteredExercises.has(ex.id);
+      const isOpen = gameState.openAnswers.has(ex.id);
+
+      document.getElementById('exercise-pills').innerHTML = exercisesData.map((item, i) => {
+        const active = i === idx;
+        const done = gameState.masteredExercises.has(item.id);
+        const shortName = item.id === 'ex4c' ? 'Mục 4c' : `Bài ${item.id.replace('ex', '')}`;
+        let cls = 'bg-white text-emerald-900 border-emerald-200 hover:border-emerald-400';
+        if (active) cls = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+        else if (done) cls = 'bg-emerald-50 text-emerald-800 border-emerald-400';
+        return `
+          <button onclick="goExercise(${i})"
+            class="shrink-0 px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold transition ${cls}">
+            ${done && !active ? '✓ ' : ''}${shortName}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('exercise-stage').innerHTML = `
+        <article class="bg-white rounded-3xl border-2 ${isDone ? 'border-emerald-400' : 'border-emerald-200'} shadow-md overflow-hidden animate-reveal">
+          <div class="px-5 py-4 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">${ex.label}</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-bold">${ex.tag}</span>
+            </div>
+            <button onclick="markExerciseMastered('${ex.id}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                isDone
+                  ? 'bg-emerald-100 text-emerald-800 cursor-default'
+                  : 'bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-300'
+              }">
+              ${isDone ? '✅ Đã hiểu bài' : '👍 Đã hiểu (+20 XP)'}
+            </button>
+          </div>
+
+          <div class="p-5 sm:p-6">
+            <div class="text-base sm:text-lg text-slate-900 leading-relaxed font-medium mb-5">
+              ${ex.question}
+            </div>
+
+            <button onclick="toggleAnswer('${ex.id}')"
+              class="btn-game px-5 py-3 rounded-2xl text-sm font-extrabold flex items-center gap-2 ${
+                isOpen
+                  ? 'bg-slate-600 hover:bg-slate-700 text-white'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              }">
+              <span>${isOpen ? '🙈' : '👁️'}</span>
+              <span>${isOpen ? 'Ẩn đáp án' : 'Hiện đáp án & Kiến thức áp dụng'}</span>
+            </button>
+
+            ${isOpen ? `
+              <div class="mt-5 space-y-4 animate-reveal">
+                <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 sm:p-5">
+                  <h4 class="text-sm font-extrabold text-amber-900 flex items-center gap-1.5 mb-2">
+                    <span>💡</span> KIẾN THỨC TRỌNG TÂM ÁP DỤNG
+                  </h4>
+                  <div class="text-slate-800 text-sm sm:text-base leading-relaxed">
+                    ${ex.coreKnowledge}
+                  </div>
+                </div>
+
+                <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5">
+                  <h4 class="text-sm font-extrabold text-emerald-900 flex items-center gap-1.5 mb-2">
+                    <span>✅</span> ĐÁP ÁN CHI TIẾT
+                  </h4>
+                  <div class="text-slate-900 text-sm sm:text-base leading-relaxed">
+                    ${ex.answer}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="px-5 py-4 bg-emerald-50/50 border-t border-emerald-100 flex items-center justify-between gap-3">
+            <button onclick="goExercise(${idx - 1})" ${idx === 0 ? 'disabled' : ''}
+              class="btn-game px-4 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-sm font-bold">
+              ⬅️ Bài trước
+            </button>
+            <span class="text-xs font-bold text-emerald-700">${idx + 1} / ${exercisesData.length}</span>
+            <button onclick="goExercise(${idx + 1})" ${idx === exercisesData.length - 1 ? 'disabled' : ''}
+              class="btn-game px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Bài tiếp ➡️
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleAnswer(exId) {
+      playTone('click');
+      if (gameState.openAnswers.has(exId)) {
+        gameState.openAnswers.delete(exId);
+      } else {
+        gameState.openAnswers.add(exId);
+      }
+      renderExercises();
+    }
+
+    function markExerciseMastered(exId) {
+      if (gameState.masteredExercises.has(exId)) return;
+      gameState.masteredExercises.add(exId);
+      playTone('correct');
+      addXP(20, false);
+      showToast('Giỏi lắm! Đã cộng +20 XP!', 'success');
+      renderExercises();
+    }
+
+    // --- PHẦN 3: THỰC HÀNH (HIỂN THỊ TỪNG CÂU HỎI) ---
+    function goPractice(idx) {
+      if (idx < 0 || idx >= practiceQuestions.length) return;
+      playTone('click');
+      gameState.practiceIdx = idx;
+      renderPractice();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPractice() {
+      const idx = gameState.practiceIdx;
+      const q = practiceQuestions[idx];
+      const status = gameState.practiceStatus[q.id];
+      document.getElementById('prac-total').textContent = practiceQuestions.length;
+
+      document.getElementById('practice-pills').innerHTML = practiceQuestions.map((item, i) => {
+        const st = gameState.practiceStatus[item.id];
+        const active = i === idx;
+        let cls = 'bg-white text-emerald-900 border-emerald-200 hover:border-emerald-400';
+        if (active) {
+          cls = 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-105';
+        } else if (st && st.answered) {
+          cls = st.correct
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+            : 'bg-rose-100 text-rose-800 border-rose-300';
+        }
+        return `
+          <button onclick="goPractice(${i})"
+            class="shrink-0 w-9 h-9 rounded-xl border-2 text-xs font-extrabold transition flex items-center justify-center ${cls}">
+            ${i + 1}
+          </button>
+        `;
+      }).join('');
+
+      let bodyHtml = '';
+      if (q.type === 'mcq') {
+        const letters = ['A', 'B', 'C', 'D'];
+        bodyHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            ${q.options.map((opt, oIdx) => {
+              let btnStyle = 'bg-white hover:bg-emerald-50 border-emerald-200 hover:border-emerald-500 text-slate-800';
+              if (status && status.answered) {
+                if (oIdx === q.correctIdx) {
+                  btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+                } else if (oIdx === status.chosenIdx && !status.correct) {
+                  btnStyle = 'bg-rose-100 border-rose-500 text-rose-950';
+                } else {
+                  btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-65';
+                }
+              }
+              return `
+                <button onclick="answerMCQ('${q.id}', ${oIdx})" ${status && status.answered ? 'disabled' : ''}
+                  class="text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3 text-base ${btnStyle}">
+                  <span class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 flex items-center justify-center text-sm font-extrabold shrink-0">${letters[oIdx]}</span>
+                  <span class="leading-snug">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (q.type === 'number') {
+        bodyHtml = `
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[200px] max-w-sm">
+              <input id="input-${q.id}" type="text" inputmode="decimal"
+                placeholder="Nhập số (VD: 7,8)"
+                value="${status ? status.rawInput : ''}"
+                ${status && status.answered ? 'disabled' : ''}
+                onkeydown="if(event.key==='Enter') answerNumber('${q.id}')"
+                class="w-full px-4 py-3.5 rounded-2xl border-2 ${
+                  status && status.answered
+                    ? (status.correct ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900')
+                    : 'border-emerald-300 focus:border-emerald-600 focus:outline-none'
+                } text-base font-bold" />
+            </div>
+            <span class="text-base font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3.5 py-3.5 rounded-2xl">${q.unit}</span>
+            ${
+              !(status && status.answered)
+                ? `<button onclick="answerNumber('${q.id}')" class="btn-game px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold">Kiểm tra</button>`
+                : ''
+            }
+          </div>
+        `;
+      }
+
+      const feedbackHtml = status && status.answered ? `
+        <div class="mt-5 p-4 rounded-2xl border-2 animate-reveal ${
+          status.correct ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'
+        } text-sm sm:text-base leading-relaxed">
+          <div class="font-extrabold mb-1.5">
+            ${status.correct ? '🎉 Chính xác! (+25 XP)' : '😅 Chưa đúng rồi! Xem cách làm nhé:'}
+          </div>
+          <div>${q.explain}</div>
+        </div>
+      ` : '';
+
+      document.getElementById('practice-stage').innerHTML = `
+        <div class="bg-white rounded-3xl border-2 ${
+          status && status.answered
+            ? (status.correct ? 'border-emerald-400' : 'border-rose-300')
+            : 'border-emerald-200'
+        } shadow-md overflow-hidden animate-reveal">
+          <div class="px-5 py-3.5 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Câu ${idx + 1} / ${practiceQuestions.length}</span>
+              <span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-bold">${q.ref}</span>
+            </div>
+            ${q.type === 'number' ? '<span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">🔢 Tự điền số</span>' : ''}
+          </div>
+
+          <div class="p-5 sm:p-6">
+            <p class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${q.question}</p>
+            ${bodyHtml}
+            ${feedbackHtml}
+          </div>
+
+          <div class="px-5 py-4 bg-emerald-50/50 border-t border-emerald-100 flex items-center justify-between gap-3">
+            <button onclick="goPractice(${idx - 1})" ${idx === 0 ? 'disabled' : ''}
+              class="btn-game px-4 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-sm font-bold">
+              ⬅️ Câu trước
+            </button>
+            <span class="text-xs font-bold text-emerald-700">${idx + 1} / ${practiceQuestions.length}</span>
+            <button onclick="goPractice(${idx + 1})" ${idx === practiceQuestions.length - 1 ? 'disabled' : ''}
+              class="btn-game px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+              Câu tiếp ➡️
+            </button>
+          </div>
+        </div>
+      `;
+
+      updatePracticeScoreboard();
+    }
+
+    function answerMCQ(qId, chosenIdx) {
+      const q = practiceQuestions.find(item => item.id === qId);
+      if (!q || (gameState.practiceStatus[qId] && gameState.practiceStatus[qId].answered)) return;
+
+      const isCorrect = chosenIdx === q.correctIdx;
+      gameState.practiceStatus[qId] = { answered: true, correct: isCorrect, chosenIdx, rawInput: '' };
+
+      if (isCorrect) {
+        playTone('correct');
+        addXP(25, true);
+        showToast('🎯 Chính xác! +25 XP', 'success');
+      } else {
+        playTone('wrong');
+        resetStreak();
+        showToast('Chưa đúng rồi! Xem giải thích bên dưới nhé.', 'error');
+      }
+      renderPractice();
+      checkPracticeComplete();
+    }
+
+    function answerNumber(qId) {
+      const q = practiceQuestions.find(item => item.id === qId);
+      if (!q || (gameState.practiceStatus[qId] && gameState.practiceStatus[qId].answered)) return;
+
+      const inputEl = document.getElementById('input-' + qId);
+      const raw = (inputEl ? inputEl.value : '').trim();
+      if (!raw) {
+        showToast('Em hãy nhập kết quả số trước khi kiểm tra nhé!', 'info');
+        return;
+      }
+
+      const parsed = parseFloat(raw.replace(',', '.'));
+      if (isNaN(parsed)) {
+        showToast('Vui lòng chỉ nhập số (ví dụ: 7,8 hoặc 7.8)!', 'error');
+        return;
+      }
+
+      const isCorrect = Math.abs(parsed - q.correctNum) <= 0.05;
+      gameState.practiceStatus[qId] = { answered: true, correct: isCorrect, chosenIdx: -1, rawInput: raw };
+
+      if (isCorrect) {
+        playTone('correct');
+        addXP(25, true);
+        showToast('🧮 Tính chuẩn xác! +25 XP', 'success');
+      } else {
+        playTone('wrong');
+        resetStreak();
+        showToast('Kết quả chưa khớp! Xem lại công thức nhé.', 'error');
+      }
+      renderPractice();
+      checkPracticeComplete();
+    }
+
+    function updatePracticeScoreboard() {
+      const total = practiceQuestions.length;
+      const entries = Object.values(gameState.practiceStatus);
+      const answered = entries.filter(e => e.answered).length;
+      const correct = entries.filter(e => e.answered && e.correct).length;
+      const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById('prac-answered').textContent = answered;
+      document.getElementById('prac-correct').textContent = correct;
+      document.getElementById('prac-accuracy').textContent = acc + '%';
+    }
+
+    function checkPracticeComplete() {
+      const answered = Object.values(gameState.practiceStatus).filter(e => e.answered).length;
+      if (answered === practiceQuestions.length) {
+        const correct = Object.values(gameState.practiceStatus).filter(e => e.correct).length;
+        launchConfetti();
+        showToast(`🏆 Hoàn thành! Đúng ${correct}/${practiceQuestions.length} câu!`, 'success');
+      }
+    }
+
+    // --- PHẦN 4: TÓM TẮT & MẸO (MARKDOWN RENDERER + COPY) ---
+    function parseSimpleMarkdown(md) {
+      const lines = md.split('\n');
+      let html = '';
+      let inList = false;
+
+      const formatInline = (text) =>
+        text
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-900">$1</strong>')
+          .replace(/`(.+?)`/g, '<code>$1</code>');
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) {
+          if (inList) { html += '</ul>'; inList = false; }
+          continue;
+        }
+        if (line.startsWith('# ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h1 class="text-xl sm:text-2xl font-extrabold text-emerald-900 mb-3">${formatInline(line.slice(2))}</h1>`;
+        } else if (line.startsWith('## ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h2>${formatInline(line.slice(3))}</h2>`;
+        } else if (line.startsWith('> ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          let tipLines = [formatInline(line.slice(2))];
+          while (i + 1 < lines.length && lines[i + 1].trim().startsWith('> ')) {
+            i++;
+            tipLines.push(formatInline(lines[i].trim().slice(2)));
+          }
+          html += `<div class="md-tip">${tipLines.join('<br/>')}</div>`;
+        } else if (line.startsWith('- ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${formatInline(line.slice(2))}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p class="mb-2 text-slate-800">${formatInline(line)}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function toggleMarkdownMode() {
+      playTone('click');
+      gameState.showRawMarkdown = !gameState.showRawMarkdown;
+      const btn = document.getElementById('btn-md-mode');
+      btn.textContent = gameState.showRawMarkdown ? '👁️ Xem bản đẹp' : '📝 Xem mã Markdown';
+      renderCheatSheet();
+    }
+
+    function copyCheatSheetMarkdown() {
+      playTone('click');
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = cheatSheetMarkdown;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 Đã sao chép nội dung Markdown!', 'success');
+      } catch (e) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen để copy.', 'error');
+      }
+    }
+
+    function renderCheatSheet() {
+      const stage = document.getElementById('cheatsheet-stage');
+      if (gameState.showRawMarkdown) {
+        const escaped = cheatSheetMarkdown
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        stage.innerHTML = `
+          <div class="bg-white rounded-3xl border-2 border-emerald-200 shadow-md p-5 sm:p-6 animate-reveal">
+            <pre class="whitespace-pre-wrap font-mono text-sm leading-relaxed text-emerald-950 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 overflow-x-auto">${escaped}</pre>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <article class="bg-white rounded-3xl border-2 border-emerald-200 shadow-md p-5 sm:p-7 md-view text-base leading-relaxed animate-reveal">
+            ${parseSimpleMarkdown(cheatSheetMarkdown)}
+          </article>
+        `;
+      }
+    }
+
+    function resetPractice() {
+      playTone('click');
+      gameState.practiceStatus = {};
+      gameState.practiceIdx = 0;
+      resetStreak();
+      renderPractice();
+      showToast('Đã làm mới toàn bộ 14 câu thực hành!', 'info');
+    }
+
+    function regenerateDynamicMath() {
+      playTone('click');
+      currentMathVariant += 1;
+      practiceQuestions = buildPracticeQuestions(currentMathVariant);
+      ['p12', 'p13', 'p14'].forEach(id => delete gameState.practiceStatus[id]);
+      if (gameState.practiceIdx < 11) {
+        gameState.practiceIdx = 11;
+      }
+      renderPractice();
+      showToast('🎲 Đã đổi bộ số liệu mới cho Câu 12, 13, 14!', 'success');
+    }
+
+    // =========================================================================
+    // 6. INITIALIZE APPLICATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      updateHUD();
+      renderKnowledge();
+      renderExercises();
+      renderPractice();
+      renderCheatSheet();
+    };
+  </script>
+</body>
+</html>
